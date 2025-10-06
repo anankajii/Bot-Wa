@@ -168,15 +168,16 @@ client.on("message", async (msg) => {
   }
 
   if (text === "2") {
-    if (!tasks[chatId] || tasks[chatId].length === 0)
-      return msg.reply("📭 Kamu belum punya tugas.");
+  if (!tasks[chatId] || tasks[chatId].length === 0)
+    return msg.reply("📭 Kamu belum punya tugas.");
 
-    let list = "📋 *Daftar Tugasmu:*\n\n";
-    tasks[chatId].forEach((t, i) => {
-      list += `${i + 1}. ${t.name} - ${new Date(t.deadline).toLocaleString()}\n`;
-    });
-    return msg.reply(list);
-  }
+  let list = "📋 *Daftar Tugasmu:*\n\n";
+  tasks[chatId].forEach((t, i) => {
+    const m = moment.tz(t.deadline, 'Asia/Jakarta'); // convert ke WIB
+    list += `${i + 1}. ${t.name} - ${m.format('YYYY-MM-DD HH:mm')} WIB\n`;
+  });
+  return msg.reply(list);
+}
 
   if (text === "3") {
     if (!tasks[chatId] || tasks[chatId].length === 0)
@@ -213,15 +214,15 @@ client.on("message", async (msg) => {
 
 // Reminder otomatis tiap 5 menit
 cron.schedule("*/5 * * * *", () => {
-  const now = new Date();
+  const now = moment.tz('Asia/Jakarta'); // WIB
   let tasks = loadTasks();
 
   for (const chatId in tasks) {
     tasks[chatId].forEach((t) => {
-      const dl = t.deadline ? new Date(t.deadline) : null;
-      const diff = dl ? (dl - now) / (1000 * 60) : Infinity;
+      const dl = moment.tz(t.deadline, 'Asia/Jakarta');
+      const diff = dl.diff(now, 'minutes'); // selisih dalam menit
       if (diff > 0 && diff < 30) {
-        client.sendMessage(chatId, `⏰ *Pengingat!* Tugas *${t.name}* akan berakhir dalam ${Math.round(diff)} menit!`);
+        client.sendMessage(chatId, `⏰ *Pengingat!* Tugas *${t.name}* akan berakhir dalam ${diff} menit!`);
       }
     });
   }
