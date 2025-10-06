@@ -1,0 +1,14 @@
+node_modules/
+storage/
+.env
+.DS_Store
+.vscode/
+
+# Puppeteer / Chromium local downloads
+node_modules/**/.local-chromium/
+node_modules/**/.local-chromium/**
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
