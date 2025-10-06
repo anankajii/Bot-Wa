@@ -1,5 +1,6 @@
 const { Client, LocalAuth } = require("whatsapp-web.js");
 const qrcode = require("qrcode-terminal");
+const QRCode = require('qrcode');
 const fs = require("fs");
 const cron = require("node-cron");
 const moment = require('moment-timezone');
@@ -96,8 +97,10 @@ try {
   console.error('Error while detecting Chrome path:', err && err.stack ? err.stack : err);
 }
 
-// QR Code muncul di terminal
+// QR Code muncul di terminal (dan disimpan untuk endpoint /qr)
+let latestQr = null;
 client.on("qr", (qr) => {
+  latestQr = qr;
   qrcode.generate(qr, { small: true });
 });
 
@@ -226,6 +229,20 @@ cron.schedule("*/5 * * * *", () => {
 
 // Jalankan server express (opsional)
 app.get("/", (_, res) => res.send("🚀 WhatsApp Reminder Bot aktif!"));
+
+// Endpoint untuk menampilkan QR sebagai gambar PNG (berguna jika QR di logs terpotong)
+app.get('/qr', async (req, res) => {
+  if (!latestQr) return res.status(404).send('QR belum tersedia. Jalankan client dan lihat logs.');
+  try {
+    const buffer = await QRCode.toBuffer(latestQr, { type: 'png', errorCorrectionLevel: 'H', margin: 1, width: 400 });
+    res.set('Content-Type', 'image/png');
+    return res.send(buffer);
+  } catch (err) {
+    console.error('Gagal generate QR image:', err && err.stack ? err.stack : err);
+    return res.status(500).send('Gagal generate QR');
+  }
+});
+
 app.listen(PORT, () => console.log(`Server berjalan di http://localhost:${PORT}`));
 
 // Start client with retries to tolerate transient Chromium/page crashes
