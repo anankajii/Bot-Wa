@@ -1,32 +1,34 @@
-# Node.js dependencies
+# Node modules
 node_modules/
-
-# Environment files
-.env
-
-# VSCode settings
-.vscode/
-
-# macOS system files
-.DS_Store
 
 # Puppeteer / Chromium local downloads
 node_modules/**/.local-chromium/
 node_modules/**/.local-chromium/**
+
+# Environment files
+.env
 
 # Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# WhatsApp bot auth files
+# OS / editor files
+.DS_Store
+.vscode/
+*.swp
+*.swo
+
+# Optional cache / storage folders
+storage/
+
+# wwebjs authentication files
+.wwebjs_auth/
+.wwebjs_cache/
 auth_info/
 auth_info_baileys/
 
-# WhatsApp web.js cache
-.wwebjs_cache/
-
-# Optional storage folder if used by app
-storage/
-# WhatsApp web.js auth/session
-.wwebjs_auth/
+# Binaries / temporary files
+*.exe
+*.dll
+*.log
